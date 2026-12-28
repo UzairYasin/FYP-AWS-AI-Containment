@@ -1,0 +1,21 @@
+# Copy this file to terraform.tfvars (gitignored) and fill in the values.
+
+# 12-digit ID of the sandbox AWS account. Used in allowed_account_ids to prevent
+# accidental deploys to other accounts.
+sandbox_account_id = "123456789012"
+
+# Email address that receives budget-alert notifications.
+alert_email = "you@example.com"
+
+# Monthly cost ceiling in USD; an alert fires at 80%.
+# budget_limit_usd = 30
+
+# ARNs the Forwarder should NOT POST to the webhook (e.g. your Terraform deploy
+# role or CI pipeline principal). The fyp_event log line is still written.
+# ignored_principal_arns = ["arn:aws:iam::123456789012:user/my-deploy-user"]
+
+# Leave these empty until the FastAPI webhook is running.
+# webhook_url    = "https://your-ngrok-or-ecs-url/v1/events"
+# hmac_ssm_param = "/fyp/webhook-hmac-secret"   # default; change only if you used a different name
+# Store the secret itself in SSM: aws ssm put-parameter --name /fyp/webhook-hmac-secret \
+#   --type SecureString --value "<random>" --profile fyp
