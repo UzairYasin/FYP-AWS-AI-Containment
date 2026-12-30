@@ -43,3 +43,14 @@ variable "ignored_principal_arns" {
   description = "JSON list of principal ARNs (or session-issuer ARNs) the Forwarder skips when deciding whether to POST to the webhook. The fyp_event log line is still written so latency tests work."
   default     = []
 }
+
+variable "worker_assume_arns" {
+  type        = list(string)
+  description = "IAM principal ARNs (users or roles) allowed to assume orders-worker and reports-worker. Add your admin user ARN here in terraform.tfvars."
+}
+
+variable "admin_arns" {
+  type        = list(string)
+  description = "IAM ARNs the Enforcer must never target (break-glass, pipeline). Used in Session 3."
+  default     = []
+}
