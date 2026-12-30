@@ -19,3 +19,12 @@ alert_email = "you@example.com"
 # hmac_ssm_param = "/fyp/webhook-hmac-secret"   # default; change only if you used a different name
 # Store the secret itself in SSM: aws ssm put-parameter --name /fyp/webhook-hmac-secret \
 #   --type SecureString --value "<random>" --profile fyp
+
+# IAM principals allowed to assume orders-worker and reports-worker.
+# Add every team member's admin user ARN and any CI role ARN.
+worker_assume_arns = [
+  "arn:aws:iam::123456789012:user/your-admin-user",
+]
+
+# IAM ARNs the Enforcer must never target (break-glass, pipeline). Used in Session 3.
+# admin_arns = ["arn:aws:iam::123456789012:user/your-admin-user"]

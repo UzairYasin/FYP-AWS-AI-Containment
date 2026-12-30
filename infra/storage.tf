@@ -80,12 +80,45 @@ resource "aws_s3_bucket_policy" "events" {
 }
 
 # One single-region trail: its first copy of management events is free.
+# advanced_event_selector replaces the implicit default management-event selector,
+# so we must re-add it explicitly alongside the S3 data-event selector.
 resource "aws_cloudtrail" "main" {
   name                          = local.trail_name
   s3_bucket_name                = aws_s3_bucket.events.id
   include_global_service_events = true
   is_multi_region_trail         = false
   enable_log_file_validation    = true
+
+  # Keep all management events (replaces the implicit default selector).
+  advanced_event_selector {
+    name = "Management events"
+
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Management"]
+    }
+  }
+
+  # S3 object-level data events on the app data bucket only.
+  # Scoped to one bucket to stay within the free-tier data-event budget.
+  advanced_event_selector {
+    name = "S3 data events - app data bucket"
+
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Data"]
+    }
+
+    field_selector {
+      field  = "resources.type"
+      equals = ["AWS::S3::Object"]
+    }
+
+    field_selector {
+      field       = "resources.ARN"
+      starts_with = ["${aws_s3_bucket.data.arn}/"]
+    }
+  }
 
   depends_on = [aws_s3_bucket_policy.events]
 }
