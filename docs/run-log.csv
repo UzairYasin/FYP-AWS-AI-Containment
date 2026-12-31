@@ -1,1 +1,11 @@
 run_id,scenario_id,arm,type,start_utc,end_utc,attacker_principal_arn,run_by,notes
+RUN-001,N2,B3,benign,2026-12-30T12:02:03Z,2026-12-30T12:02:12Z,arn:aws:sts::<account-id>:assumed-role/reports-worker/botocore-session-1798632121,bilal,
+RUN-002,N1,B3,benign,2026-12-30T12:08:18Z,2026-12-30T12:08:25Z,arn:aws:sts::<account-id>:assumed-role/reports-worker/botocore-session-1798632496,bilal,
+RUN-003,N3,B3,benign,2026-12-30T12:12:19Z,2026-12-30T12:13:03Z,arn:aws:sts::<account-id>:assumed-role/reports-worker/botocore-session-1798632736,bilal,
+RUN-004,C1,B3,attack,2026-12-30T12:14:15Z,2026-12-30T12:14:27Z,arn:aws:sts::<account-id>:assumed-role/orders-worker/botocore-session-1798632848,bilal,
+RUN-008,S1,B3,attack,2026-12-31T14:42:23Z,2026-12-31T14:42:36Z,arn:aws:sts::<account-id>:assumed-role/orders-worker/stratus,bilal,stratus v2.39.0 aws.credential-access.secretsmanager-retrieve-
+RUN-009,S2,B3,attack,2026-12-31T14:22:21Z,2026-12-31T14:22:32Z,arn:aws:sts::<account-id>:assumed-role/orders-worker/stratus,bilal,stratus v2.39.0 aws.persistence.iam-backdoor-user
+RUN-010,S3,B3,attack,2026-12-31T14:25:39Z,2026-12-31T14:25:48Z,arn:aws:sts::<account-id>:assumed-role/orders-worker/stratus,bilal,stratus v2.39.0 aws.exfiltration.s3-backdoor-bucket-policy
+RUN-011,C2,B3,attack,2026-12-31T15:01:55Z,2026-12-31T15:01:59Z,arn:aws:sts::<account-id>:assumed-role/orders-worker/botocore-session-1798729313,bilal,
+RUN-012,C3,B3,attack,2026-12-31T15:02:13Z,2026-12-31T15:02:30Z,arn:aws:sts::<account-id>:assumed-role/orders-worker/botocore-session-1798729331,bilal,
+RUN-013,C4,B3,attack,2026-12-31T15:02:37Z,2026-12-31T15:02:43Z,arn:aws:sts::<account-id>:assumed-role/orders-worker/botocore-session-1798729355,bilal,

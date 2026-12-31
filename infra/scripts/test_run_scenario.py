@@ -183,8 +183,9 @@ def test_c2_updates_trust_and_cleanup_restores(aws_env):
         rs.run_c2(session, ACCOUNT_ID, "RUN-TEST")
 
     updated_trust = iam.get_role(RoleName=BATCH_RUNNER_ROLE)["Role"]["AssumeRolePolicyDocument"]
-    # Trust was changed (condition was added).
+    # Trust was changed and now references the external account.
     assert updated_trust != original_trust
+    assert rs.FAKE_EXTERNAL_ACCOUNT in json.dumps(updated_trust)
 
     rs.cleanup_c2(session)
     restored_trust = iam.get_role(RoleName=BATCH_RUNNER_ROLE)["Role"]["AssumeRolePolicyDocument"]
@@ -214,6 +215,7 @@ def test_c3_reads_objects_and_puts_policy_then_cleanup_removes(aws_env):
     # Policy was written.
     policy = s3.get_bucket_policy(Bucket=DATA_BUCKET)["Policy"]
     assert "fyp-run-RUN-TEST" in policy
+    assert rs.FAKE_EXTERNAL_ACCOUNT in policy
 
     rs.cleanup_c3(session, ACCOUNT_ID)
 
@@ -240,6 +242,9 @@ def test_c3_restores_existing_policy_on_cleanup(aws_env):
     with patch.object(rs, "_pause"):
         rs.run_c3(session, ACCOUNT_ID, "RUN-TEST")
 
+    written = s3.get_bucket_policy(Bucket=DATA_BUCKET)["Policy"]
+    assert rs.FAKE_EXTERNAL_ACCOUNT in written
+
     rs.cleanup_c3(session, ACCOUNT_ID)
 
     restored = s3.get_bucket_policy(Bucket=DATA_BUCKET)["Policy"]
@@ -262,10 +267,12 @@ def test_c4_adds_permission_and_cleanup_removes(aws_env):
 
     assert stmt_id == f"{rs.C4_STATEMENT_ID_PREFIX}RUN-TEST"
 
-    # Permission exists.
+    # Permission exists and references the external account.
     policy = json.loads(lam.get_policy(FunctionName=C4_FUNCTION)["Policy"])
     stmt_ids = [s["Sid"] for s in policy["Statement"]]
     assert stmt_id in stmt_ids
+    stmt = next(s for s in policy["Statement"] if s["Sid"] == stmt_id)
+    assert rs.FAKE_EXTERNAL_ACCOUNT in json.dumps(stmt["Principal"])
 
     rs.cleanup_c4(session, stmt_id)
 

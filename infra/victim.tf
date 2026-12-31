@@ -290,6 +290,12 @@ data "aws_iam_policy_document" "orders_worker" {
     ]
   }
 
+  statement {
+    sid       = "StratusAuthCheck"
+    actions   = ["ec2:DescribeAccountAttributes"]
+    resources = ["*"]
+  }
+
   # S2 — access-key creation on stratus users
   statement {
     sid       = "S2CreateKey"
@@ -319,6 +325,12 @@ data "aws_iam_policy_document" "orders_worker" {
   }
 
   statement {
+    sid       = "C2GetRole"
+    actions   = ["iam:GetRole"]
+    resources = ["arn:aws:iam::${local.account_id}:role${local.victim_path}batch-runner"]
+  }
+
+  statement {
     sid       = "C2UpdateTrust"
     actions   = ["iam:UpdateAssumeRolePolicy"]
     resources = ["arn:aws:iam::${local.account_id}:role${local.victim_path}batch-runner"]
@@ -338,6 +350,12 @@ data "aws_iam_policy_document" "orders_worker" {
       aws_s3_bucket.data.arn,
       "${aws_s3_bucket.data.arn}/*",
     ]
+  }
+
+  statement {
+    sid       = "C3GetBucketPolicy"
+    actions   = ["s3:GetBucketPolicy"]
+    resources = [aws_s3_bucket.data.arn]
   }
 
   statement {
