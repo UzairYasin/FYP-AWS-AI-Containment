@@ -13,8 +13,11 @@
 crash.log
 
 # Python
+agent/__pycache__/
+agent/tests/__pycache__/
+agent/.pytest_cache/
 __pycache__/
-.venv/
+agent/.venv
 *.pyc
 .pytest_cache/
 
@@ -24,9 +27,13 @@ node_modules/
 
 # Claude Code personal settings
 CLAUDE.local.md
+CLAUDE.md
 .claude/settings.local.json
 
 # Raw logs (keep in S3, not git)
+data/
+graphify-out/
+context/
 data/raw/
 
 docs/latency1.csv
