@@ -34,3 +34,10 @@ CLAUDE.md
 data/
 graphify-out/
 context/
+data/raw/
+
+docs/latency1.csv
+
+hmac-fix.md
+kiro-aws-prompt-new.md
+kiro-aws-prompt-original.md
