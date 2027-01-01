@@ -24,7 +24,10 @@ node_modules/
 
 # Claude Code personal settings
 CLAUDE.local.md
+CLAUDE.md
 .claude/settings.local.json
 
 # Raw logs (keep in S3, not git)
 data/raw/
+graphify-out/
+context/

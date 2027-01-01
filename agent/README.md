@@ -37,17 +37,29 @@ python main.py
 
 ## Project Structure
 
+- `containment/` — normalize (clean, pseudonymize, dedupe, sort) and sessionize
+- `tests/` — pytest suite, invented fixtures only
 - `main.py` — entry point
 - `webhook_stub.py` — FastAPI webhook stub (authenticated)
 - `pyproject.toml` — dependencies and metadata
 
+## Load a recording
+
+```python
+from pathlib import Path
+from containment import Pseudonymizer, load_events, sessionize
+
+names = Pseudonymizer(test_names=["attacker-sim"])  # our test roles, benign ones too
+events = load_events([Path("../data/raw/webhook-events.jsonl")], names)
+sessions = sessionize(events)  # gap= and max_length= take a timedelta
+names.save_mapping(Path("../data/raw/pseudonyms.map"))  # never give this to the agent
+```
+
 ## Testing
 
 ```bash
-pytest
+uv run pytest
 ```
-
-(Test fixtures in progress.)
 
 ## Standards
 

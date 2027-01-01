@@ -13,6 +13,7 @@ Phase 1 (Weeks 1–4): Foundations. Keep this file under ~40 lines; move old wee
     userAgent stripped before POST, IGNORED_PRINCIPAL_ARNS supported
   - Verified: `fyp_event` lines appearing in `/aws/lambda/fyp-forwarder` (latency ~1.8 s on GetRolePolicy);
     `ListUsers` arriving in `/aws/events/fyp-debug`
+- [x] `agent/containment`: normalize, pseudonymize, dedupe, sessionize + tests (Uzair) — 2026-12-30
 
 ## In progress
 - [ ] Generate 100+ latency events and run measure_latency.py (Bilal) — run generate_test_events.ps1 interactively
